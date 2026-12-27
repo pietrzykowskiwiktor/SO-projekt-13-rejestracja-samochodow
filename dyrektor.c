@@ -51,7 +51,7 @@ int main (void)
             		return 1;
         }
         	if (WIFEXITED(status)) { //proces zakonczony z exit/return
-            		printf("Urzednik zakonczyl sie z kodem: %d\n", WEXITSTATUS(status));
+            		printf("Urzednik/petent zakonczyl sie z kodem: %d\n", WEXITSTATUS(status));
         }
     }
 
