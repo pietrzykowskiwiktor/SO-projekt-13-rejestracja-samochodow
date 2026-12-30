@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <sys/ipc.h>
 #include <sys/msg.h>
+#include <errno.h> //obsluga bledu EIDRM zwiazany z usunieciem skrzynki komunikatow
 #include "wspolne.h"
 int main(void){
 	key_t kluczmsg = ftok(".",'B');
@@ -17,10 +18,14 @@ int main(void){
 	struct list odebrana;
 	struct list odpowiedz;
 	int liczbabiletow=0;
-	while(1){
+	while(1){//stale czekanie na listy
 		if (msgrcv(msgid, &odebrana, sizeof(struct list)-sizeof(long),1,0)==-1){
-			perror("msgrcv");
-			return 1;
+			if (errno == EIDRM){
+                		return 0;
+        		} else {
+                		perror("msgrcv");
+                		return 1;
+			}
 		}
 		printf("Rejestracja odebrala list od petenta o pid:%d\n", odebrana.pid);
 		liczbabiletow++;
@@ -32,6 +37,4 @@ int main(void){
 		}
 
 	}
-	return 0;
-
 }

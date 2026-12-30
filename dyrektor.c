@@ -34,7 +34,16 @@ int main (void)
                 perror("msgget");
                 return 1;
         }
-
+	//blok odpowiedzialny za uruchomienie rejestracji
+	pid_t pid = fork();
+	if (pid ==-1){
+		perror("fork");
+		return 1;
+	} else if (pid==0) {
+		execl("./rejestracja", "rejestracja", (char *)NULL);
+		perror("execl");
+		return 1;
+	}
         //petla uruchamiajaca urzednikow o odpowiednim typie
         for (int i = 0; i < 7; i++) {
                 pid_t pid = fork();
@@ -84,9 +93,15 @@ int main (void)
 		perror("msgctl");
 		kodreturn=1;
 	}
-	if (kodreturn == 0){
-        	printf("Dyrektor sie wykonal\n");//wyprintowanie ze program wykonal sie bez przeszkod
+
+	if (wait(NULL) == -1){ //czekanie na zakonczenie rejestracji
+		perror("wait");
+		kodreturn=1;
 	}
+	if (kodreturn == 0){//wyprintowanie ze program wykonal sie bez przeszkod
+        	printf("Dyrektor sie wykonal\n");
+	}
+
         return kodreturn;
 }
 
