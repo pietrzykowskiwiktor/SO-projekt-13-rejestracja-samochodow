@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <sys/ipc.h>
 #include <sys/msg.h>
+#include "wspolne.h"
 int main(void){
 	key_t kluczmsg = ftok(".",'B');
 	if (kluczmsg == -1){
@@ -12,7 +13,13 @@ int main(void){
 		perror("msgget");
 		return 1;
 	}
-	printf("Numer kolejki:%d",msgid);
+	printf("Numer kolejki:%d\n",msgid);
+	struct list odebrana;
+	if (msgrcv(msgid, &odebrana, sizeof(struct list)-sizeof(long),1,0)==-1){
+		perror("msgrcv");
+		return 1;
+	}
+	printf("Rejestracja odebrala list od petenta o pid:%d\n", odebrana.pid);
 	return 0;
 
 }
