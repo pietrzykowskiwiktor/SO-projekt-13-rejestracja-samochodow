@@ -33,7 +33,6 @@ int main(void){
 		return 1;
 	}
 	struct list wiadomosc={1,petent_id};
-	
 
 	semop(semid, &zajmij, 1);
 	printf("Do budynku wszedl petent o PID: %d\n", (int)petent_id);
@@ -41,7 +40,11 @@ int main(void){
 	if(msgsnd(msgid, &wiadomosc, sizeof(struct list)-sizeof(long), 0)==-1){
 		perror("msgsnd");
 		kodreturn=1;
+	}else if(msgrcv(msgid, &wiadomosc, sizeof(struct list)-sizeof(long), petent_id,0)==-1){
+		perror("msgrcv");
+		kodreturn=1;
 	}
+	printf("Petent PID %d otrzymal numer biletu %d\n", petent_id, wiadomosc.pid);
 	printf("Z budynku wyszedl petent o PID: %d\n", (int)petent_id);
 	semop(semid,&zwolnij, 1);
 	return kodreturn;
