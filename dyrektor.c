@@ -1,13 +1,30 @@
+// Dyrektor: tworzy semafor i kolejke, uruchamia pozostale procesy, na koniec sprzata
 #include <unistd.h> //dla pid i execl
 #include <stdio.h> //printf i perror
 #include <stdlib.h>
 #include <sys/wait.h> //dla wait, WIFEXITED I WEXITSTATUS
 #include <sys/ipc.h>
-#include <sys/sem.h>
+#include <sys/sem.h> //dla rzeczy zwiazanych z semaforami
 #include <sys/msg.h> //dla rzeczy zwiazanych ze skrzynka komunikatow
+#include <signal.h> //obsluga sygnalow
+#include <errno.h> //obsluga bledow
+volatile sig_atomic_t koniec =0; //1 = przyszedl sygnal, volatile bo zmienia ja handler
+void obslugasygnalow(int sig){ //handler uruchamiany w przypadku dostania sygnalu
+	koniec =1;
+}
 int main (void)
 {
-	const char* urzednicy[] = {"M","M","M","L","N","O","TCR"}; //lista typow urzednikow
+	//blok zwiazany z obsluga sygnalow
+	struct sigaction sa;
+	sa.sa_handler=obslugasygnalow;//jaka funkcja sie zajmie obsluga
+	sigemptyset(&sa.sa_mask);//wyczyszczenie maski zeby nie blokowac innych sygnalow w trakcie
+	sa.sa_flags=0;
+	if(sigaction(SIGINT,&sa,NULL)==-1){ //instrukcja obslugi co w przypadku otrzymania sigint ctrl+z
+		perror("sigaction");
+		return 1;
+	}
+	//stala lista typow urzednikow
+	const char* urzednicy[] = {"M","M","M","L","N","O","TCR"};
 
 	//blok inicjujacy semafor ktory weryfikuje maksymalna ilosc petentow w budynku
 	key_t kluczsem = ftok(".", 'A');
@@ -76,9 +93,13 @@ int main (void)
         	int status;
 
         	if (wait(&status) == -1) {
-            		perror("wait");
-            		return 1;
-        }
+			if (errno==EINTR){ //kod bledu od przerwania sygnalu
+				break;
+			}else{
+            			perror("wait");
+            			return 1;
+			}
+        	}
         	if (WIFEXITED(status)) { //proces zakonczony z exit/return
             		printf("Urzednik/petent zakonczyl sie z kodem: %d\n", WEXITSTATUS(status));
         }
@@ -98,7 +119,7 @@ int main (void)
 		perror("wait");
 		kodreturn=1;
 	}
-	if (kodreturn == 0){//wyprintowanie ze program wykonal sie bez przeszkod
+	if (kodreturn == 0){//wyprintowanie ze program sie wykonal
         	printf("Dyrektor sie wykonal\n");
 	}
 
