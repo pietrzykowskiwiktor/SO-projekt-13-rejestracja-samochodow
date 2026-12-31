@@ -38,8 +38,13 @@ int main (void)
 		return 1;
 
 	}
-	semctl(semid, 0, SETVAL, 3);
-
+	if(semctl(semid, 0, SETVAL, 3)==-1){
+		perror("semctl");
+		if(semctl(semid,0,IPC_RMID) ==-1){
+			perror("semctl");
+		}
+		return 1;
+	}
         //blok odpoiwiedzialny za skrzynke komunikatow
         key_t kluczmsg = ftok(".", 'B');
         if (kluczmsg == -1){

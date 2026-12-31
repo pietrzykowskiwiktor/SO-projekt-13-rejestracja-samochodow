@@ -34,7 +34,10 @@ int main(void){
 	}
 	struct list wiadomosc={1,petent_id};
 
-	semop(semid, &zajmij, 1);
+	if(semop(semid, &zajmij, 1)==-1){
+		perror("semop");
+		return 1;
+	}
 	printf("Do budynku wszedl petent o PID: %d\n", (int)petent_id);
 	sleep(2);
 	if(msgsnd(msgid, &wiadomosc, sizeof(struct list)-sizeof(long), 0)==-1){
@@ -45,7 +48,10 @@ int main(void){
 		kodreturn=1;
 	}
 	printf("Petent PID %d otrzymal numer biletu %d\n", petent_id, wiadomosc.pid);
-	printf("Z budynku wyszedl petent o PID: %d\n", (int)petent_id);
-	semop(semid,&zwolnij, 1);
+	if(semop(semid,&zwolnij, 1)==-1){
+		perror("semop");
+		kodreturn=1;
+	}
+        printf("Z budynku wyszedl petent o PID: %d\n", (int)petent_id);
 	return kodreturn;
 }
