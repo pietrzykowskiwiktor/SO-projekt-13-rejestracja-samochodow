@@ -115,7 +115,8 @@ int main (void)
 		kodreturn=1;
 	}
 
-	if (wait(NULL) == -1){ //czekanie na zakonczenie rejestracji
+	while (wait(NULL)!=-1){} //czekanie na wszystkie procesy potomne
+	if (errno != ECHILD){
 		perror("wait");
 		kodreturn=1;
 	}
